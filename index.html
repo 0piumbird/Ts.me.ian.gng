@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+  --bg-gradient: linear-gradient(135deg, #e0f2f7 0%, #bbdefb 100%); /* Light blue gradient */
+  --primary-color: #1976d2; /* Darker blue */
+  --accent-color: #42a5f5; /* Lighter, vibrant blue */
+  --sparkle-color: #FFD700; /* Gold sparkles can still work well with blue */
+  --gift-bg: #e3f2fd; /* Very light blue for gift box */
+  --gift-border: #2196f3; /* Medium blue for gift border */
+  --glow-color-floating: #82b1ff; /* Light blue glow for floating emojis */
+  --glow-color: #ffc0cb;
+}
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--bg-gradient);
+  margin: 0;
+  padding: 30px 15px;
+  box-sizing: border-box;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+#emoji-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -1; /* Behind other content */
+}
+.container {
+  background-color: rgba(255, 255, 255, 0.95); /* Mostly white with slight transparency */
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+  animation: fadeIn 1.5s ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+h1 {
+  font-family: 'Pacifico', cursive;
+  color: var(--primary-color);
+  font-size: clamp(2em, 8vw, 2.8em);
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.05); /* Lighter text shadow */
+}
+p {
+  color: #333; /* Darker text for readability on white */
+  font-size: clamp(1em, 4vw, 1.1em);
+  line-height: 1.6;
+}
+.surprise-box {
+  background-color: var(--accent-color);
+  color: white;
+  padding: 15px 25px;
+  border-radius: 50px;
+  cursor: pointer;
+  display: inline-block;
+  margin-top: 20px;
+  font-weight: 600;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.surprise-box:hover {
+  transform: scale(1.05);
+  box-shadow: 0 5px 15px rgba(66, 165, 245, 0.4); /* Shadow matches accent color */
+}
+.gift {
+  display: none;
+  margin-top: 25px;
+  padding: 20px;
+  background: var(--gift-bg); /* Use light blue for gift background */
+  border-left: 5px solid var(--gift-border); /* Use medium blue for gift border */
+  border-radius: 10px;
+  animation: slideIn 0.5s ease-out;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.gift-emoji {
+  font-size: 3em;
+}
+.final-message {
+  margin-top: 20px;
+  line-height: 1.6;
+  color: #333; /* Ensure readability */
+}
+.sparkle {
+  position: fixed;
+  font-size: 1.5rem;
+  color: var(--sparkle-color);
+  pointer-events: none;
+  animation: sparkle-anim 0.8s forwards;
+  z-index: 1000;
+}
+@keyframes sparkle-anim {
+  0% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(0) rotate(90deg); opacity: 0; }
+}
+.gift-box-container {
+  margin-top: 20px;
+  cursor: pointer;
+  position: relative;
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.gift-box-container:hover { transform: scale(1.1); }
+.gift-box { font-size: 4em; display: block; }
+
+.popping-emoji {
+  position: absolute;
+  font-size: 2em;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  animation: popUp 1s cubic-bezier(0.175, 0.885, 0.32, 1.27) forwards;
+  z-index: 10;
+}
+.popping-emoji.trail {
+  animation: popUpWithTrail 1.5s ease-out forwards;
+}
+@keyframes popUp {
+  from { transform: translate(-50%, -50%) scale(0); }
+  to { transform: translate(-50%, -150%) scale(1.2); opacity: 0; }
+}
+@keyframes popUpWithTrail {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  50% { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(0.5); opacity: 0; }
+}
+/* New style for floating emojis */
+.floating-emoji {
+  position: absolute;
+  font-size: 2rem; /* Size of floating emojis */
+  top: -5vh; /* Start above viewport */
+  animation: fall linear infinite, glow 2s infinite alternate; /* Fall and glow animation */
+  text-shadow: 0 0 10px var(--glow-color-floating), 0 0 20px var(--glow-color-floating); /* Soft glow */
+  pointer-events: none; /* Don't block clicks */
+}
+@keyframes fall {
+  to { transform: translateY(105vh); } /* Fall to just below viewport */
+}
+@keyframes glow {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+/* New styles for cat surprise */
+.cat-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 3000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease-out;
+}
+.cat-container.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cat-emoji {
+  font-size: 6rem;
+  animation: instagramPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.27) forwards,
+             pulseGlow 1.5s infinite alternate ease-in-out;
+  will-change: transform, filter;
+  filter: drop-shadow(0 0 10px var(--glow-color));
+}
+.cat-text {
+  font-family: 'Press Start 2P', cursive;
+  color: white;
+  margin-bottom: 15px;
+  font-size: 1.5rem;
+  text-shadow: 2px 2px 4px black;
+}
+.cat-message {
+  margin-top: 15px;
+  color: white;
+  text-align: center;
+  max-width: 80%;
+  font-size: 1rem;
+}
+.copy-btn {
+  margin-top: 10px;
+  padding: 10px 20px;
+  background: #1976d2; /* Match primary color */
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: transform 0.2s;
+}
+.copy-btn:hover { transform: scale(1.05); }
+@keyframes instagramPop {
+  0% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.3); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes pulseGlow {
+  from { filter: drop-shadow(0 0 10px var(--glow-color)) brightness(1); }
+  to { filter: drop-shadow(0 0 25px var(--glow-color)) brightness(1.2); }
+}
+.bounce-animation {
+  animation: bounce 0.5s ease-in-out;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+</style>
+</head>
+<body>
+<div id="emoji-container"></div>
+<div class="container" onmousemove="createSparkle(event.clientX, event.clientY)" ontouchmove="handleTouch(event)" ontouchstart="handleTouch(event)">
+  <h1>Happy Birthday, Srijaaaaaa!</h1>
+  <p>checkout the box gng😏💅🏻</p>
+  <div class="surprise-box" id="step1" onclick="revealGift('gift1', 'step1')">
+    🎁
+  </div>
+  <div class="gift" id="gift1">
+    <div class="gift-emoji">💖</div>
+    <p class="final-message">
+      Wishing you the happiest of birthdays,prayin' this year may be your best year, hoping your day is wonderful as you are, I'm always greatful to Have a friend and a loving sister at the same time like you, may god bless you🎀🤗
+      now checkout the box 😏👇🏻😛
+    </p>
+    <div class="gift-box-container" id="final-gift-box">
+      <span class="gift-box">🎁</span>
+    </div>
+  </div>
+</div>
+<div id="catGift" class="cat-container">
+  <div class="cat-text">Meet Coco!</div>
+  <div class="cat-emoji">🐈</div>
+  <div class="cat-message">gng take care of this lil nih, ts your coco now 😭✌🏻🥀😺</div>
+  <button class="copy-btn" onclick="copyCat()">Copy to Keyboard</button>
+</div>
+
+<script>
+const poppingEmojis = ['🎉', '🎊', '🥳', '🎁', '🎂', '💖'];
+const floatingEmojis = ['🎀', '🍫', '🎂', '✨', '💙', '🤍'];
+let clickCount = 0;
+
+function revealGift(giftId, buttonId) {
+  document.getElementById(giftId).style.display = 'block';
+  document.getElementById(buttonId).style.display = 'none';
+  document.getElementById(giftId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Add event listener to the final gift box
+  document.getElementById('final-gift-box').addEventListener('click', handleGiftBoxClick);
+}
+
+function handleGiftBoxClick() {
+  const giftBox = document.getElementById('final-gift-box');
+  clickCount++;
+
+  if (clickCount < 3) {
+    // Bounce animation for the first two clicks
+    giftBox.classList.add('bounce-animation');
+    setTimeout(() => {
+      giftBox.classList.remove('bounce-animation');
+    }, 500);
+  } else {
+    // Open on the third click
+    giftBox.style.opacity = '0';
+    giftBox.style.transform = 'scale(0)';
+    giftBox.style.pointerEvents = 'none';
+
+    popGiftBox(giftBox);
+    showCatGift();
+  }
+}
+
+function createFloatingEmoji() {
+  const emoji = document.createElement('div');
+  emoji.classList.add('floating-emoji');
+  emoji.style.left = Math.random() * 100 + "vw";
+  emoji.style.animationDuration = Math.random() * 3 + 5 + "s";
+  emoji.style.animationDelay = Math.random() * -5 + "s";
+  emoji.innerText = floatingEmojis[Math.floor(Math.random() * floatingEmojis.length)];
+  document.getElementById('emoji-container').appendChild(emoji);
+  setTimeout(() => emoji.remove(), 8000);
+}
+setInterval(createFloatingEmoji, 800);
+
+function createSparkle(x, y) {
+  const sparkle = document.createElement('div');
+  sparkle.classList.add('sparkle');
+  sparkle.innerText = '✨';
+  sparkle.style.left = x + 'px';
+  sparkle.style.top = y + 'px';
+  document.body.appendChild(sparkle);
+  setTimeout(() => sparkle.remove(), 800);
+}
+function handleTouch(event) {
+  const touch = event.touches[0];
+  createSparkle(touch.clientX, touch.clientY);
+}
+let isThrottled = false;
+document.addEventListener('mousemove', (e) => {
+  if (!isThrottled) {
+    createSparkle(e.clientX, e.clientY);
+    isThrottled = true;
+    setTimeout(() => { isThrottled = false; }, 50);
+  }
+});
+
+function showCatGift() {
+  const catGift = document.getElementById("catGift");
+  catGift.style.display = 'flex';
+  setTimeout(() => {
+    catGift.classList.add('visible');
+  }, 10);
+}
+
+function copyCat() {
+  navigator.clipboard.writeText("🐈").then(() => {
+    const copyBtn = document.querySelector('.copy-btn');
+    const originalText = copyBtn.innerText;
+    copyBtn.innerText = "Copied! 🎉";
+    
+    const catGift = document.getElementById("catGift");
+    catGift.classList.remove('visible');
+
+    setTimeout(() => {
+      copyBtn.innerText = originalText;
+      catGift.style.display = 'none';
+      popGiftBox(document.getElementById('final-gift-box'));
+    }, 600);
+  }).catch(err => {
+    console.error('Failed to copy text: ', err);
+    alert('Oops! Could not copy the cat emoji!');
+  });
+}
+
+function popGiftBox(element) {
+  const boxRect = element.getBoundingClientRect();
+  const scrollY = window.scrollY || document.documentElement.scrollTop;
+  const scrollX = window.scrollX || document.documentElement.scrollLeft;
+  const centerX = boxRect.left + scrollX + boxRect.width / 2;
+  const centerY = boxRect.top + scrollY + boxRect.height / 2;
+
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      const emoji = document.createElement('div');
+      emoji.classList.add('popping-emoji');
+      emoji.innerText = poppingEmojis[Math.floor(Math.random() * poppingEmojis.length)];
+      emoji.style.left = `${centerX}px`;
+      emoji.style.top = `${centerY}px`;
+      emoji.style.position = 'absolute';
+      document.body.appendChild(emoji);
+
+      const angle = Math.random() * 360;
+      const distance = Math.random() * 150 + 50;
+      const endX = centerX + distance * Math.cos(angle * Math.PI / 180);
+      const endY = centerY + distance * Math.sin(angle * Math.PI / 180);
+
+      emoji.style.setProperty('--x', `${endX - centerX}px`);
+      emoji.style.setProperty('--y', `${endY - centerY}px`);
+      emoji.classList.add('trail');
+      setTimeout(() => emoji.remove(), 1500);
+    }, i * 20);
+  }
+}
+</script>
+</body>
+  </html>
